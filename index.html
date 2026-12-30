@@ -91,6 +91,12 @@ input,select{font:inherit;font-size:16px;min-height:48px;padding:8px 12px;
 .row .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 .row .note{font-size:14px;color:var(--muted)}
 .row .note.warn{color:var(--error);font-weight:700}
+.rotwarn{display:none;margin-top:12px;padding:12px 14px;border:1px solid #e3b3ae;border-left:5px solid var(--error);
+  border-radius:var(--r-s);background:#fdf1ef;color:#7a1a14;font-size:14px;max-width:46em}
+.rotwarn.show{display:block}
+.hist{display:flex;flex-direction:column;gap:6px}
+.hist div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-s);padding:10px 14px;font-size:14px}
+.hist .when{color:var(--muted);font-variant-numeric:tabular-nums}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(16px);
   background:var(--soil);color:#fff;padding:12px 20px;border-radius:var(--r-m);
   opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:92vw;text-align:center;z-index:20}
@@ -133,6 +139,11 @@ footer{color:var(--muted);font-size:13px;padding:0 0 40px}
       <button class="ghost danger" id="resetBtn">記録をすべて消す</button>
     </div>
   </section>
+  <section aria-labelledby="h-history">
+    <h2 id="h-history">片付けた記録と連作の目安</h2>
+    <p class="sub">片付けたものはここに残ります。同じ区画に同じ科を続けて植えると、土の病気や栄養の偏り（連作障害）が出やすくなります。植える前に、区画名を入れると注意が出ます。</p>
+    <div id="history"></div>
+  </section>
   <footer>記録はこのブラウザに保存されます。種まき時期・日数は品種や地域で変わる目安です。畑帖は Muse の工房の作品です。</footer>
 </main>
 <div class="toast" id="toast" role="status"></div>
@@ -141,18 +152,18 @@ footer{color:var(--muted);font-size:13px;padding:0 0 40px}
 "use strict";
 /*PURE-BEGIN*/
 const VEG=[
- {id:"tomato",name:"トマト",icon:"🍅",sow:[2,3],germ:7,harvest:110,space:50,water:3,sun:"日なた",easy:2,tip:"種まきは2〜3月、苗の植え付けは4月下旬〜5月。わき芽を取って支柱に誘引すると実が大きくなる。"},
- {id:"cucumber",name:"きゅうり",icon:"🥒",sow:[4,5],germ:5,harvest:60,space:50,water:1,sun:"日なた",easy:2,tip:"水を好むので夏は毎朝たっぷり。実は早めに摘むと株が疲れず次々なる。"},
- {id:"eggplant",name:"なす",icon:"🍆",sow:[2,3],germ:10,harvest:120,space:60,water:2,sun:"日なた",easy:2,tip:"肥料と水が好き。最初の実は小さめで摘んで、株を大きくしてから本格収穫へ。"},
- {id:"pepper",name:"ピーマン",icon:"🫑",sow:[2,3],germ:10,harvest:110,space:45,water:2,sun:"日なた",easy:1,tip:"寒さに弱いので植え付けは暖かくなってから。実を付けすぎると株が弱るので早摘みを。"},
- {id:"edamame",name:"えだまめ",icon:"🫛",sow:[4,5,6],germ:6,harvest:80,space:25,water:2,sun:"日なた",easy:1,tip:"まいてから収穫までが短く初心者向き。さやが膨らんで実が指で押せる頃が食べごろ。"},
- {id:"okra",name:"オクラ",icon:"🌿",sow:[5,6],germ:7,harvest:70,space:40,water:2,sun:"日なた",easy:1,tip:"暑さに強く夏の畑の味方。実は5〜8cmで摘まないと固くなるので毎日見回りを。"},
- {id:"radish",name:"はつか大根",icon:"🔴",sow:[3,4,5,9,10],germ:4,harvest:25,space:8,water:1,sun:"日なた〜半日陰",easy:1,tip:"名前のとおり約20日で収穫できる最速の作物。プランターでも育ち、間引き菜も食べられる。"},
- {id:"spinach",name:"ほうれん草",icon:"🥬",sow:[3,4,9,10,11],germ:7,harvest:45,space:10,water:2,sun:"日なた〜半日陰",easy:1,tip:"涼しい時期が好きで、夏まきは芽が出にくい。草丈20cmほどで株ごと収穫する。"},
- {id:"lettuce",name:"レタス",icon:"🥗",sow:[2,3,8,9],germ:5,harvest:60,space:25,water:2,sun:"日なた〜半日陰",easy:1,tip:"外葉からかいて収穫すると長く楽しめる。暑くなるととう立ちするので春と秋が本番。"},
- {id:"carrot",name:"にんじん",icon:"🥕",sow:[3,4,7,8],germ:12,harvest:100,space:10,water:2,sun:"日なた",easy:2,tip:"発芽までが勝負。まいたら乾かさないよう毎日水をやり、芽が出たら間引いて肩を土で覆う。"},
- {id:"potato",name:"じゃがいも",icon:"🥔",sow:[2,3,8,9],germ:18,harvest:95,space:30,water:4,sun:"日なた",easy:1,tip:"種いもを植えて土寄せするだけ。葉が黄色く枯れ始めたら掘りどき。掘りたては皮が薄い。"},
- {id:"onion",name:"たまねぎ",icon:"🧅",sow:[9,10],germ:10,harvest:220,space:12,water:4,sun:"日なた",easy:2,tip:"秋に苗を植えて翌春〜初夏に収穫する長期戦。葉が倒れたら晴れの日に抜いて乾かす。"}
+ {id:"tomato",name:"トマト",icon:"🍅",family:"ナス科",rest:3,sow:[2,3],germ:7,harvest:110,space:50,water:3,sun:"日なた",easy:2,tip:"種まきは2〜3月、苗の植え付けは4月下旬〜5月。わき芽を取って支柱に誘引すると実が大きくなる。"},
+ {id:"cucumber",name:"きゅうり",icon:"🥒",family:"ウリ科",rest:2,sow:[4,5],germ:5,harvest:60,space:50,water:1,sun:"日なた",easy:2,tip:"水を好むので夏は毎朝たっぷり。実は早めに摘むと株が疲れず次々なる。"},
+ {id:"eggplant",name:"なす",icon:"🍆",family:"ナス科",rest:3,sow:[2,3],germ:10,harvest:120,space:60,water:2,sun:"日なた",easy:2,tip:"肥料と水が好き。最初の実は小さめで摘んで、株を大きくしてから本格収穫へ。"},
+ {id:"pepper",name:"ピーマン",icon:"🫑",family:"ナス科",rest:3,sow:[2,3],germ:10,harvest:110,space:45,water:2,sun:"日なた",easy:1,tip:"寒さに弱いので植え付けは暖かくなってから。実を付けすぎると株が弱るので早摘みを。"},
+ {id:"edamame",name:"えだまめ",icon:"🫛",family:"マメ科",rest:2,sow:[4,5,6],germ:6,harvest:80,space:25,water:2,sun:"日なた",easy:1,tip:"まいてから収穫までが短く初心者向き。さやが膨らんで実が指で押せる頃が食べごろ。"},
+ {id:"okra",name:"オクラ",icon:"🌿",family:"アオイ科",rest:1,sow:[5,6],germ:7,harvest:70,space:40,water:2,sun:"日なた",easy:1,tip:"暑さに強く夏の畑の味方。実は5〜8cmで摘まないと固くなるので毎日見回りを。"},
+ {id:"radish",name:"はつか大根",icon:"🔴",family:"アブラナ科",rest:1,sow:[3,4,5,9,10],germ:4,harvest:25,space:8,water:1,sun:"日なた〜半日陰",easy:1,tip:"名前のとおり約20日で収穫できる最速の作物。プランターでも育ち、間引き菜も食べられる。"},
+ {id:"spinach",name:"ほうれん草",icon:"🥬",family:"ヒユ科",rest:1,sow:[3,4,9,10,11],germ:7,harvest:45,space:10,water:2,sun:"日なた〜半日陰",easy:1,tip:"涼しい時期が好きで、夏まきは芽が出にくい。草丈20cmほどで株ごと収穫する。"},
+ {id:"lettuce",name:"レタス",icon:"🥗",family:"キク科",rest:1,sow:[2,3,8,9],germ:5,harvest:60,space:25,water:2,sun:"日なた〜半日陰",easy:1,tip:"外葉からかいて収穫すると長く楽しめる。暑くなるととう立ちするので春と秋が本番。"},
+ {id:"carrot",name:"にんじん",icon:"🥕",family:"セリ科",rest:2,sow:[3,4,7,8],germ:12,harvest:100,space:10,water:2,sun:"日なた",easy:2,tip:"発芽までが勝負。まいたら乾かさないよう毎日水をやり、芽が出たら間引いて肩を土で覆う。"},
+ {id:"potato",name:"じゃがいも",icon:"🥔",family:"ナス科",rest:3,sow:[2,3,8,9],germ:18,harvest:95,space:30,water:4,sun:"日なた",easy:1,tip:"種いもを植えて土寄せするだけ。葉が黄色く枯れ始めたら掘りどき。掘りたては皮が薄い。"},
+ {id:"onion",name:"たまねぎ",icon:"🧅",family:"ヒガンバナ科",rest:2,sow:[9,10],germ:10,harvest:220,space:12,water:4,sun:"日なた",easy:2,tip:"秋に苗を植えて翌春〜初夏に収穫する長期戦。葉が倒れたら晴れの日に抜いて乾かす。"}
 ];
 const RANKS=[[0,"種まき見習い"],[3,"芽出し上手"],[10,"畑の常連"],[25,"収穫の名人"],[60,"畑帖の番人"],[120,"畑帖の主"]];
 function clampInt(v,lo,hi){v=Math.floor(Number(v));return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):lo}
@@ -170,7 +181,7 @@ function stageFor(veg,planted,today){
   return{key:"late",label:"収穫期を過ぎた頃",age,pct:100};
 }
 function sanitize(raw){
-  const out={plantings:[],harvestedKinds:{},totalHarvest:0};
+  const out={plantings:[],history:[],harvestedKinds:{},totalHarvest:0};
   if(!raw||typeof raw!=="object")return out;
   const ids=new Set(VEG.map(v=>v.id));
   if(Array.isArray(raw.plantings)){
@@ -180,14 +191,41 @@ function sanitize(raw){
       const id=typeof p.id==="string"&&p.id?p.id.slice(0,40):"p"+out.plantings.length;
       if(seen.has(id))continue;seen.add(id);
       out.plantings.push({id,veg:p.veg,planted:p.planted,
+        place:typeof p.place==="string"?p.place.trim().slice(0,20):"",
         qty:clampInt(p.qty,1,99),harvest:clampInt(p.harvest,0,9999),
         watered:isDateStr(p.watered)?p.watered:null});
+    }
+  }
+  if(Array.isArray(raw.history)){
+    for(const h of raw.history.slice(0,120)){
+      if(!h||typeof h!=="object"||!ids.has(h.veg)||!isDateStr(h.removed))continue;
+      out.history.push({veg:h.veg,removed:h.removed,
+        place:typeof h.place==="string"?h.place.trim().slice(0,20):""});
     }
   }
   if(raw.harvestedKinds&&typeof raw.harvestedKinds==="object"){
     for(const k of Object.keys(raw.harvestedKinds))if(ids.has(k))out.harvestedKinds[k]=clampInt(raw.harvestedKinds[k],0,9999);
   }
   out.totalHarvest=clampInt(raw.totalHarvest,0,999999);
+  return out;
+}
+function rotationWarnings(veg,place,plantings,history,today){
+  const pl=(place||"").trim();if(!pl)return[];
+  const out=[];
+  for(const p of plantings||[]){
+    if((p.place||"").trim()!==pl)continue;
+    const other=VEG.find(v=>v.id===p.veg);
+    if(other&&other.family===veg.family)
+      out.push("いま同じ区画「"+pl+"」で同じ"+veg.family+"の"+other.name+"が育っています。");
+  }
+  for(const h of history||[]){
+    if((h.place||"").trim()!==pl)continue;
+    const other=VEG.find(v=>v.id===h.veg);
+    if(!other||other.family!==veg.family)continue;
+    const restDays=veg.rest*365,ago=diffDays(h.removed,today);
+    if(ago>=0&&ago<restDays)
+      out.push("区画「"+pl+"」では"+h.removed+"に同じ"+veg.family+"の"+other.name+"を片付けています。目安ではあと約"+Math.ceil((restDays-ago)/30)+"か月あけたいところです。");
+  }
   return out;
 }
 function rankFor(total){let r=RANKS[0][1];for(const[t,n]of RANKS)if(total>=t)r=n;return r}
@@ -208,6 +246,7 @@ let toastTimer;
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3200)}
 const vegById=id=>VEG.find(v=>v.id===id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 function renderStats(){
   const kinds=Object.keys(state.harvestedKinds).filter(k=>state.harvestedKinds[k]>0).length;
@@ -246,19 +285,34 @@ function renderDetail(){
       <div class="fact"><div class="k">水やり</div><div class="v">${v.water===1?"毎日":v.water+"日に1回"}</div></div>
       <div class="fact"><div class="k">日当たり</div><div class="v">${v.sun}</div></div>
       <div class="fact"><div class="k">育てやすさ</div><div class="v">${v.easy===1?"やさしい":"ふつう"}</div></div>
+      <div class="fact"><div class="k">科</div><div class="v">${v.family}</div></div>
+      <div class="fact"><div class="k">連作を避ける目安</div><div class="v">${v.rest}年あける</div></div>
     </div>
     <form class="plant" id="plantForm">
       <label class="f">植えた日<input type="date" id="plantDate" value="${todayStr()}" required></label>
       <label class="f">株数<input type="number" id="plantQty" value="1" min="1" max="99" inputmode="numeric"></label>
+      <label class="f">区画（畝・プランター名）<input type="text" id="plantPlace" maxlength="20" placeholder="例: 畝1" list="placeList" autocomplete="off"></label>
+      <datalist id="placeList">${[...new Set([...state.plantings,...state.history].map(x=>x.place).filter(Boolean))].map(x=>`<option value="${esc(x)}"></option>`).join("")}</datalist>
       <button class="primary" type="submit">${v.name}を台帳に植える</button>
-    </form>`;
+    </form>
+    <div class="rotwarn" id="rotWarn" role="alert"></div>`;
+  const checkRot=()=>{
+    const w=rotationWarnings(v,$("plantPlace").value,state.plantings,state.history,todayStr());
+    const el=$("rotWarn");
+    el.className="rotwarn"+(w.length?" show":"");
+    el.textContent=w.length?("連作の注意: "+w.join(" ")+" 別の区画にするか、科の違う作物がおすすめです。それでも植えることはできます。"):"";
+    return w;
+  };
+  $("plantPlace").addEventListener("input",checkRot);
   $("plantForm").onsubmit=e=>{
     e.preventDefault();
     const date=$("plantDate").value;
     if(!isDateStr(date)){toast("植えた日を正しく入れてください");return}
+    const warns=checkRot();
     state.plantings.unshift({id:"p"+Date.now().toString(36)+Math.floor(Math.random()*999),
-      veg:v.id,planted:date,qty:clampInt($("plantQty").value,1,99),harvest:0,watered:null});
-    if(save()){toast(v.name+"を台帳に植えました。収穫の頃は"+fmt(addDays(date,v.harvest))+"ごろです");renderAll()}
+      veg:v.id,planted:date,place:$("plantPlace").value.trim().slice(0,20),
+      qty:clampInt($("plantQty").value,1,99),harvest:0,watered:null});
+    if(save()){toast(v.name+"を台帳に植えました。収穫の頃は"+fmt(addDays(date,v.harvest))+"ごろです"+(warns.length?"（連作の注意あり）":""));renderAll()}
   };
 }
 function renderLedger(){
@@ -275,7 +329,7 @@ function renderLedger(){
     return `<article class="row" data-row="${p.id}">
       <div class="top"><span class="nm">${v.icon} ${v.name}</span>
         <span class="stage${st.key==="harvest"?" harvest":""}">${st.label}</span>
-        <span class="when">${fmt(p.planted)}植え・${p.qty}株・${Math.max(0,st.age)}日目／収穫の頃 ${fmt(harvestDay)}ごろ</span></div>
+        <span class="when">${p.place?esc(p.place)+"・":""}${fmt(p.planted)}植え・${p.qty}株・${Math.max(0,st.age)}日目／収穫の頃 ${fmt(harvestDay)}ごろ</span></div>
       <div class="bar" role="progressbar" aria-valuenow="${st.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="収穫までの進み具合"><i style="width:${st.pct}%"></i></div>
       <div class="note${waterDue?" warn":""}">${p.watered?("前回の水やり "+fmt(p.watered)+(waterDue?" — そろそろ水の頃です":"")):"水やりの記録はまだありません"}
         ・ この株の収穫 ${p.harvest} 個</div>
@@ -296,12 +350,25 @@ function renderLedger(){
       }else{
         if(!b.classList.contains("armed")){b.classList.add("armed");b.textContent="本当に片付ける？";return}
         state.plantings=state.plantings.filter(x=>x.id!==p.id);
-        if(save()){toast(vegById(p.veg).name+"を片付けました");renderAll()}
+        state.history.unshift({veg:p.veg,place:p.place||"",removed:todayStr()});
+        state.history=state.history.slice(0,120);
+        if(save()){toast(vegById(p.veg).name+"を片付け、記録に残しました");renderAll()}
       }
     });
   });
 }
-function renderAll(){renderStats();renderGrid();renderDetail();renderLedger()}
+function renderHistory(){
+  if(!state.history.length){
+    $("history").innerHTML='<div class="empty">片付けた記録はまだありません。台帳で「片付ける」と、ここに科と区画が残ります。</div>';
+    return;
+  }
+  $("history").innerHTML='<div class="hist">'+state.history.slice(0,12).map(h=>{
+    const v=vegById(h.veg),next=addDays(h.removed,v.rest*365);
+    return `<div>${v.icon} <strong>${v.name}</strong>（${v.family}）${h.place?"・"+esc(h.place):"・区画未記録"}
+      <span class="when">${fmt(h.removed)}に片付け／同じ科は ${next.slice(0,4)}年${fmt(next)}ごろからが目安</span></div>`;
+  }).join("")+"</div>"+(state.history.length>12?'<p class="sub" style="margin-top:8px">ほか '+(state.history.length-12)+' 件の記録があります。</p>':"");
+}
+function renderAll(){renderStats();renderGrid();renderDetail();renderLedger();renderHistory()}
 for(const [id,f] of [["fAll","all"],["fNow","now"],["fEasy","easy"]]){
   $(id).onclick=()=>{filter=f;
     for(const [i2,f2] of [["fAll","all"],["fNow","now"],["fEasy","easy"]])$(i2).setAttribute("aria-pressed",String(f2===f));
@@ -311,7 +378,7 @@ $("copyBtn").onclick=async()=>{
   const today=todayStr();
   const lines=["畑帖の台帳（"+fmt(today)+"）","位: "+rankFor(state.totalHarvest)+"／収穫 通算"+state.totalHarvest+"個"];
   for(const p of state.plantings){const v=vegById(p.veg);
-    lines.push("- "+v.name+" "+fmt(p.planted)+"植え "+p.qty+"株 "+stageFor(v,p.planted,today).label+" 収穫"+p.harvest+"個")}
+    lines.push("- "+v.name+(p.place?"（"+p.place+"）":"")+" "+fmt(p.planted)+"植え "+p.qty+"株 "+stageFor(v,p.planted,today).label+" 収穫"+p.harvest+"個")}
   try{await navigator.clipboard.writeText(lines.join("\n"));toast("台帳をコピーしました")}
   catch(e){toast("コピーできませんでした")}
 };
