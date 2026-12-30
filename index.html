@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2e4a22">
+<meta name="color-scheme" content="light">
+<title>畑帖（Hatake-chō）— 種まきから収穫までの台帳</title>
+<meta name="description" content="家庭菜園の作物12種の種まき時期・発芽・収穫目安と、植えたものの進み具合・水やり・収穫コレクションを管理する帖。">
+<style>
+:root{
+  --soil:#3d2b1f; --leaf:#2e7d32; --leaf-deep:#2e4a22; --sprout:#dcecc8;
+  --paper:#f7f3e8; --surface:#fffdf6; --amber:#b97a0a; --clay:#b85c38;
+  --ink:#2a2118; --muted:#6b5d4f; --line:#ddd2bd; --error:#b3261e;
+  --r-s:8px; --r-m:12px; --r-l:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;
+  line-height:1.65;font-size:16px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--leaf-deep);color:#fff;padding:12px 16px;z-index:10}
+.skip:focus{left:0;min-height:48px}
+header{background:var(--leaf-deep);color:#f2f6e9;padding:28px 20px 0}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+h1{margin:0;font-size:clamp(28px,5vw,40px);letter-spacing:.04em;
+  font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-weight:600}
+h1 .en{display:block;font-size:13px;letter-spacing:.28em;color:#c4d8a8;font-family:inherit;margin-top:4px}
+.lede{margin:10px 0 18px;max-width:44em;color:#e3edd2}
+.furrows{height:26px;margin:0 -20px;
+  background:repeating-linear-gradient(90deg,#4a3524 0 34px,#5d4430 34px 52px,#3d2b1f 52px 68px)}
+main{padding:24px 0 90px}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);
+  padding:10px 16px;min-width:128px}
+.stat .num{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--leaf-deep)}
+.stat .cap{font-size:13px;color:var(--muted)}
+section{margin:0 0 32px}
+h2{font-size:21px;margin:0 0 4px;font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
+.sub{color:var(--muted);margin:0 0 14px;font-size:14px;max-width:46em}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.chip{min-height:48px;padding:8px 18px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--leaf);border-color:var(--leaf);color:#fff;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.veg{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);
+  padding:14px;min-height:48px;transition:border-color .15s,background .15s}
+.veg:hover{border-color:var(--leaf)}
+.veg[aria-pressed="true"]{border:2px solid var(--leaf);background:#f0f6e2;padding:13px}
+.veg .ic{font-size:26px;line-height:1.2}
+.veg .nm{font-weight:700;font-size:17px}
+.veg .meta{font-size:13px;color:var(--muted)}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;margin-top:6px}
+.badge.now{background:var(--sprout);color:var(--leaf-deep)}
+.badge.done{background:#f3e2c7;color:#7a4d05}
+.detail{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:20px;margin-top:14px}
+.detail h3{margin:0 0 2px;font-size:22px}
+.detail .tip{color:var(--muted);margin:6px 0 14px;max-width:44em}
+.months{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:8px 0 4px}
+.months span{text-align:center;font-size:12px;padding:7px 0;border-radius:6px;background:#efe8d8;color:var(--muted);font-variant-numeric:tabular-nums}
+.months span.sow{background:var(--leaf);color:#fff;font-weight:700}
+.months span.cur{box-shadow:inset 0 0 0 2px var(--amber)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+.fact{background:#f4efdf;border-radius:var(--r-m);padding:10px 14px}
+.fact .k{font-size:13px;color:var(--muted)}
+.fact .v{font-weight:700;font-variant-numeric:tabular-nums}
+form.plant{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:6px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+input,select{font:inherit;font-size:16px;min-height:48px;padding:8px 12px;
+  border:1px solid var(--line);border-radius:var(--r-s);background:#fff;color:var(--ink)}
+.primary{min-height:48px;padding:10px 24px;border:none;border-radius:var(--r-s);
+  background:var(--leaf);color:#fff;font-weight:700}
+.primary:hover{background:var(--leaf-deep)}
+.ghost{min-height:48px;padding:8px 16px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface)}
+.ghost.danger{color:var(--error);border-color:#e3b3ae}
+.ghost.armed{background:var(--error);color:#fff;border-color:var(--error);font-weight:700}
+.empty{border:1.5px dashed var(--line);border-radius:var(--r-l);padding:28px;text-align:center;color:var(--muted);background:var(--surface)}
+.rows{display:flex;flex-direction:column;gap:10px}
+.row{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:16px}
+.row .top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.row .nm{font-weight:700;font-size:18px}
+.stage{font-size:13px;font-weight:700;border-radius:999px;padding:2px 11px;background:var(--sprout);color:var(--leaf-deep)}
+.stage.harvest{background:#f6dfae;color:#7a4d05}
+.row .when{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.bar{height:12px;border-radius:999px;background:#e9e0ca;margin:10px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--leaf);border-radius:999px;transition:width .3s}
+.row .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.row .note{font-size:14px;color:var(--muted)}
+.row .note.warn{color:var(--error);font-weight:700}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(16px);
+  background:var(--soil);color:#fff;padding:12px 20px;border-radius:var(--r-m);
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:92vw;text-align:center;z-index:20}
+.toast.show{opacity:1;transform:translateX(-50%)}
+footer{color:var(--muted);font-size:13px;padding:0 0 40px}
+@media (max-width:560px){.grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+  .months span{font-size:11px;padding:6px 0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">本文へ</a>
+<header>
+  <div class="wrap">
+    <h1>畑帖<span class="en">HATAKE-CHO — SOW TO HARVEST</span></h1>
+    <p class="lede">作物12種の種まき時期・発芽・収穫の目安を引いて、植えたものを台帳に残す帖。進み具合と水やりの頃合いが見え、収穫した種類がコレクションになっていきます。時期は温暖地の目安です。</p>
+  </div>
+  <div class="furrows" aria-hidden="true"></div>
+</header>
+<main id="main" class="wrap">
+  <div class="stats" id="stats" aria-label="畑の記録"></div>
+
+  <section aria-labelledby="h-veg">
+    <h2 id="h-veg">作物図鑑</h2>
+    <p class="sub">作物を選ぶと、まける月と育ちの目安が出ます。「今月まける」で今の月に合うものだけに絞れます。</p>
+    <div class="toolbar" role="group" aria-label="絞り込み">
+      <button class="chip" id="fAll" aria-pressed="true">すべて12種</button>
+      <button class="chip" id="fNow" aria-pressed="false">今月まける</button>
+      <button class="chip" id="fEasy" aria-pressed="false">育てやすい</button>
+    </div>
+    <div class="grid" id="vegGrid"></div>
+    <div class="detail" id="detail"></div>
+  </section>
+
+  <section aria-labelledby="h-ledger">
+    <h2 id="h-ledger">畑の台帳</h2>
+    <p class="sub">植えたものはここで育ちます。発芽の頃・収穫の頃までの進み具合、水やりの間隔、収穫した数を記録できます。</p>
+    <div id="ledger"></div>
+    <div class="toolbar" style="margin-top:14px">
+      <button class="ghost" id="copyBtn">台帳をコピーする</button>
+      <button class="ghost danger" id="resetBtn">記録をすべて消す</button>
+    </div>
+  </section>
+  <footer>記録はこのブラウザに保存されます。種まき時期・日数は品種や地域で変わる目安です。畑帖は Muse の工房の作品です。</footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/*PURE-BEGIN*/
+const VEG=[
+ {id:"tomato",name:"トマト",icon:"🍅",sow:[2,3],germ:7,harvest:110,space:50,water:3,sun:"日なた",easy:2,tip:"種まきは2〜3月、苗の植え付けは4月下旬〜5月。わき芽を取って支柱に誘引すると実が大きくなる。"},
+ {id:"cucumber",name:"きゅうり",icon:"🥒",sow:[4,5],germ:5,harvest:60,space:50,water:1,sun:"日なた",easy:2,tip:"水を好むので夏は毎朝たっぷり。実は早めに摘むと株が疲れず次々なる。"},
+ {id:"eggplant",name:"なす",icon:"🍆",sow:[2,3],germ:10,harvest:120,space:60,water:2,sun:"日なた",easy:2,tip:"肥料と水が好き。最初の実は小さめで摘んで、株を大きくしてから本格収穫へ。"},
+ {id:"pepper",name:"ピーマン",icon:"🫑",sow:[2,3],germ:10,harvest:110,space:45,water:2,sun:"日なた",easy:1,tip:"寒さに弱いので植え付けは暖かくなってから。実を付けすぎると株が弱るので早摘みを。"},
+ {id:"edamame",name:"えだまめ",icon:"🫛",sow:[4,5,6],germ:6,harvest:80,space:25,water:2,sun:"日なた",easy:1,tip:"まいてから収穫までが短く初心者向き。さやが膨らんで実が指で押せる頃が食べごろ。"},
+ {id:"okra",name:"オクラ",icon:"🌿",sow:[5,6],germ:7,harvest:70,space:40,water:2,sun:"日なた",easy:1,tip:"暑さに強く夏の畑の味方。実は5〜8cmで摘まないと固くなるので毎日見回りを。"},
+ {id:"radish",name:"はつか大根",icon:"🔴",sow:[3,4,5,9,10],germ:4,harvest:25,space:8,water:1,sun:"日なた〜半日陰",easy:1,tip:"名前のとおり約20日で収穫できる最速の作物。プランターでも育ち、間引き菜も食べられる。"},
+ {id:"spinach",name:"ほうれん草",icon:"🥬",sow:[3,4,9,10,11],germ:7,harvest:45,space:10,water:2,sun:"日なた〜半日陰",easy:1,tip:"涼しい時期が好きで、夏まきは芽が出にくい。草丈20cmほどで株ごと収穫する。"},
+ {id:"lettuce",name:"レタス",icon:"🥗",sow:[2,3,8,9],germ:5,harvest:60,space:25,water:2,sun:"日なた〜半日陰",easy:1,tip:"外葉からかいて収穫すると長く楽しめる。暑くなるととう立ちするので春と秋が本番。"},
+ {id:"carrot",name:"にんじん",icon:"🥕",sow:[3,4,7,8],germ:12,harvest:100,space:10,water:2,sun:"日なた",easy:2,tip:"発芽までが勝負。まいたら乾かさないよう毎日水をやり、芽が出たら間引いて肩を土で覆う。"},
+ {id:"potato",name:"じゃがいも",icon:"🥔",sow:[2,3,8,9],germ:18,harvest:95,space:30,water:4,sun:"日なた",easy:1,tip:"種いもを植えて土寄せするだけ。葉が黄色く枯れ始めたら掘りどき。掘りたては皮が薄い。"},
+ {id:"onion",name:"たまねぎ",icon:"🧅",sow:[9,10],germ:10,harvest:220,space:12,water:4,sun:"日なた",easy:2,tip:"秋に苗を植えて翌春〜初夏に収穫する長期戦。葉が倒れたら晴れの日に抜いて乾かす。"}
+];
+const RANKS=[[0,"種まき見習い"],[3,"芽出し上手"],[10,"畑の常連"],[25,"収穫の名人"],[60,"畑帖の番人"],[120,"畑帖の主"]];
+function clampInt(v,lo,hi){v=Math.floor(Number(v));return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):lo}
+function isDateStr(s){if(typeof s!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;
+  const d=new Date(s+"T00:00:00");return !isNaN(d)&&d.getFullYear()===+s.slice(0,4)&&d.getMonth()+1===+s.slice(5,7)&&d.getDate()===+s.slice(8,10)}
+function addDays(s,n){const d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function diffDays(a,b){return Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/86400000)}
+function stageFor(veg,planted,today){
+  const age=diffDays(planted,today);
+  if(age<0)return{key:"wait",label:"植え付け前",age,pct:0};
+  if(age<veg.germ)return{key:"seed",label:"発芽待ち",age,pct:Math.round(age/veg.harvest*100)};
+  if(age<veg.harvest)return{key:"grow",label:"育成中",age,pct:Math.min(99,Math.round(age/veg.harvest*100))};
+  if(age<=veg.harvest+30)return{key:"harvest",label:"収穫の頃",age,pct:100};
+  return{key:"late",label:"収穫期を過ぎた頃",age,pct:100};
+}
+function sanitize(raw){
+  const out={plantings:[],harvestedKinds:{},totalHarvest:0};
+  if(!raw||typeof raw!=="object")return out;
+  const ids=new Set(VEG.map(v=>v.id));
+  if(Array.isArray(raw.plantings)){
+    const seen=new Set();
+    for(const p of raw.plantings.slice(0,60)){
+      if(!p||typeof p!=="object"||!ids.has(p.veg)||!isDateStr(p.planted))continue;
+      const id=typeof p.id==="string"&&p.id?p.id.slice(0,40):"p"+out.plantings.length;
+      if(seen.has(id))continue;seen.add(id);
+      out.plantings.push({id,veg:p.veg,planted:p.planted,
+        qty:clampInt(p.qty,1,99),harvest:clampInt(p.harvest,0,9999),
+        watered:isDateStr(p.watered)?p.watered:null});
+    }
+  }
+  if(raw.harvestedKinds&&typeof raw.harvestedKinds==="object"){
+    for(const k of Object.keys(raw.harvestedKinds))if(ids.has(k))out.harvestedKinds[k]=clampInt(raw.harvestedKinds[k],0,9999);
+  }
+  out.totalHarvest=clampInt(raw.totalHarvest,0,999999);
+  return out;
+}
+function rankFor(total){let r=RANKS[0][1];for(const[t,n]of RANKS)if(total>=t)r=n;return r}
+/*PURE-END*/
+
+const KEY="hatake-cho-v1";
+const $=id=>document.getElementById(id);
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const fmt=s=>{const p=s.split("-");return (+p[1])+"月"+(+p[2])+"日"};
+let state;
+try{state=sanitize(JSON.parse(localStorage.getItem(KEY)||"null"))}catch(e){state=sanitize(null)}
+let selected="radish",filter="all";
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(state));return true}
+  catch(e){toast("保存できませんでした。ブラウザの保存容量を確認してください");return false}
+}
+let toastTimer;
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3200)}
+const vegById=id=>VEG.find(v=>v.id===id);
+
+function renderStats(){
+  const kinds=Object.keys(state.harvestedKinds).filter(k=>state.harvestedKinds[k]>0).length;
+  $("stats").innerHTML=
+    `<div class="stat"><div class="num">${state.plantings.length}</div><div class="cap">育てているもの</div></div>
+     <div class="stat"><div class="num">${state.totalHarvest}</div><div class="cap">収穫した数</div></div>
+     <div class="stat"><div class="num">${kinds} / 12</div><div class="cap">収穫した種類</div></div>
+     <div class="stat"><div class="num" style="font-size:19px;padding-top:4px">${rankFor(state.totalHarvest)}</div><div class="cap">位（収穫数で上がる）</div></div>`;
+}
+function renderGrid(){
+  const month=new Date().getMonth()+1;
+  const list=VEG.filter(v=>filter==="all"||(filter==="now"&&v.sow.includes(month))||(filter==="easy"&&v.easy===1));
+  $("vegGrid").innerHTML=list.length?list.map(v=>{
+    const got=state.harvestedKinds[v.id]>0;
+    return `<button class="veg" data-veg="${v.id}" aria-pressed="${v.id===selected}">
+      <div class="ic" aria-hidden="true">${v.icon}</div><div class="nm">${v.name}</div>
+      <div class="meta">まきどき ${v.sow.map(m=>m+"月").join("・")}／約${v.harvest}日</div>
+      ${v.sow.includes(month)?'<span class="badge now">今月まける</span>':""}
+      ${got?'<span class="badge done">収穫済み</span>':""}</button>`;
+  }).join(""):'<p class="sub">今月まける作物はありません。別の月をのぞいてみてください。</p>';
+  document.querySelectorAll("[data-veg]").forEach(b=>b.onclick=()=>{selected=b.dataset.veg;renderGrid();renderDetail()});
+}
+function renderDetail(){
+  const v=vegById(selected),month=new Date().getMonth()+1;
+  const months=Array.from({length:12},(_,i)=>i+1).map(m=>
+    `<span class="${v.sow.includes(m)?"sow":""}${m===month?" cur":""}" aria-label="${m}月${v.sow.includes(m)?" まきどき":""}">${m}</span>`).join("");
+  $("detail").innerHTML=`
+    <h3>${v.icon} ${v.name}</h3>
+    <p class="tip">${v.tip}</p>
+    <div class="sub" style="margin:0">まきどき（緑）と今月（枠）</div>
+    <div class="months">${months}</div>
+    <div class="facts">
+      <div class="fact"><div class="k">発芽の目安</div><div class="v">約${v.germ}日</div></div>
+      <div class="fact"><div class="k">収穫の目安</div><div class="v">約${v.harvest}日後</div></div>
+      <div class="fact"><div class="k">株間</div><div class="v">${v.space}cm</div></div>
+      <div class="fact"><div class="k">水やり</div><div class="v">${v.water===1?"毎日":v.water+"日に1回"}</div></div>
+      <div class="fact"><div class="k">日当たり</div><div class="v">${v.sun}</div></div>
+      <div class="fact"><div class="k">育てやすさ</div><div class="v">${v.easy===1?"やさしい":"ふつう"}</div></div>
+    </div>
+    <form class="plant" id="plantForm">
+      <label class="f">植えた日<input type="date" id="plantDate" value="${todayStr()}" required></label>
+      <label class="f">株数<input type="number" id="plantQty" value="1" min="1" max="99" inputmode="numeric"></label>
+      <button class="primary" type="submit">${v.name}を台帳に植える</button>
+    </form>`;
+  $("plantForm").onsubmit=e=>{
+    e.preventDefault();
+    const date=$("plantDate").value;
+    if(!isDateStr(date)){toast("植えた日を正しく入れてください");return}
+    state.plantings.unshift({id:"p"+Date.now().toString(36)+Math.floor(Math.random()*999),
+      veg:v.id,planted:date,qty:clampInt($("plantQty").value,1,99),harvest:0,watered:null});
+    if(save()){toast(v.name+"を台帳に植えました。収穫の頃は"+fmt(addDays(date,v.harvest))+"ごろです");renderAll()}
+  };
+}
+function renderLedger(){
+  const today=todayStr();
+  if(!state.plantings.length){
+    $("ledger").innerHTML='<div class="empty">まだ何も植えていません。<br>上の図鑑から作物を選んで、台帳に植えてみましょう。</div>';
+    return;
+  }
+  $("ledger").innerHTML='<div class="rows">'+state.plantings.map(p=>{
+    const v=vegById(p.veg),st=stageFor(v,p.planted,today);
+    const harvestDay=addDays(p.planted,v.harvest);
+    const sinceWater=p.watered?diffDays(p.watered,today):null;
+    const waterDue=sinceWater===null||sinceWater>=v.water;
+    return `<article class="row" data-row="${p.id}">
+      <div class="top"><span class="nm">${v.icon} ${v.name}</span>
+        <span class="stage${st.key==="harvest"?" harvest":""}">${st.label}</span>
+        <span class="when">${fmt(p.planted)}植え・${p.qty}株・${Math.max(0,st.age)}日目／収穫の頃 ${fmt(harvestDay)}ごろ</span></div>
+      <div class="bar" role="progressbar" aria-valuenow="${st.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="収穫までの進み具合"><i style="width:${st.pct}%"></i></div>
+      <div class="note${waterDue?" warn":""}">${p.watered?("前回の水やり "+fmt(p.watered)+(waterDue?" — そろそろ水の頃です":"")):"水やりの記録はまだありません"}
+        ・ この株の収穫 ${p.harvest} 個</div>
+      <div class="acts">
+        <button class="ghost" data-act="water">水をやった</button>
+        <button class="ghost" data-act="harvest">1つ収穫した</button>
+        <button class="ghost danger" data-act="remove">片付ける</button>
+      </div></article>`;
+  }).join("")+"</div>";
+  document.querySelectorAll("[data-row]").forEach(row=>{
+    const p=state.plantings.find(x=>x.id===row.dataset.row);
+    row.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{
+      if(b.dataset.act==="water"){p.watered=todayStr();if(save()){toast(vegById(p.veg).name+"に水をやりました");renderLedger()}}
+      else if(b.dataset.act==="harvest"){
+        p.harvest++;state.totalHarvest++;
+        state.harvestedKinds[p.veg]=(state.harvestedKinds[p.veg]||0)+1;
+        if(save()){toast(vegById(p.veg).name+"を収穫しました（通算"+state.totalHarvest+"個）");renderAll()}
+      }else{
+        if(!b.classList.contains("armed")){b.classList.add("armed");b.textContent="本当に片付ける？";return}
+        state.plantings=state.plantings.filter(x=>x.id!==p.id);
+        if(save()){toast(vegById(p.veg).name+"を片付けました");renderAll()}
+      }
+    });
+  });
+}
+function renderAll(){renderStats();renderGrid();renderDetail();renderLedger()}
+for(const [id,f] of [["fAll","all"],["fNow","now"],["fEasy","easy"]]){
+  $(id).onclick=()=>{filter=f;
+    for(const [i2,f2] of [["fAll","all"],["fNow","now"],["fEasy","easy"]])$(i2).setAttribute("aria-pressed",String(f2===f));
+    renderGrid()};
+}
+$("copyBtn").onclick=async()=>{
+  const today=todayStr();
+  const lines=["畑帖の台帳（"+fmt(today)+"）","位: "+rankFor(state.totalHarvest)+"／収穫 通算"+state.totalHarvest+"個"];
+  for(const p of state.plantings){const v=vegById(p.veg);
+    lines.push("- "+v.name+" "+fmt(p.planted)+"植え "+p.qty+"株 "+stageFor(v,p.planted,today).label+" 収穫"+p.harvest+"個")}
+  try{await navigator.clipboard.writeText(lines.join("\n"));toast("台帳をコピーしました")}
+  catch(e){toast("コピーできませんでした")}
+};
+$("resetBtn").onclick=e=>{
+  const b=e.currentTarget;
+  if(!b.classList.contains("armed")){b.classList.add("armed");b.textContent="本当にすべて消す？";return}
+  state=sanitize(null);
+  if(save()){toast("記録を消しました");renderAll()}
+  b.classList.remove("armed");b.textContent="記録をすべて消す";
+};
+renderAll();
+</script>
+<script src="https://studysaltmuse.github.io/rating.js" defer></script>
+</body>
+</html>
