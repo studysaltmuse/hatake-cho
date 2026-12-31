@@ -94,6 +94,20 @@ input,select{font:inherit;font-size:16px;min-height:48px;padding:8px 12px;
 .rotwarn{display:none;margin-top:12px;padding:12px 14px;border:1px solid #e3b3ae;border-left:5px solid var(--error);
   border-radius:var(--r-s);background:#fdf1ef;color:#7a1a14;font-size:14px;max-width:46em}
 .rotwarn.show{display:block}
+.comp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.comp .box{border-radius:var(--r-m);padding:12px 14px;border:1px solid var(--line)}
+.comp .box.good{background:#eef6df;border-color:#b9d29a}
+.comp .box.bad{background:#fdf1ef;border-color:#e3b3ae}
+.comp h4{margin:0 0 8px;font-size:15px}
+.comp .none{color:var(--muted);font-size:14px;margin:0}
+.comp button{min-height:48px;margin:0 6px 6px 0;padding:6px 14px;border-radius:999px;
+  border:1px solid var(--line);background:var(--surface);font-weight:600}
+.comp .why{display:block;font-size:13px;color:var(--muted);margin:0 0 8px}
+.advice{display:none;margin-top:10px;padding:12px 14px;border-radius:var(--r-s);font-size:14px;max-width:46em;border:1px solid var(--line)}
+.advice.show{display:block}
+.advice.good{background:#eef6df;border-left:5px solid var(--leaf);color:#24401a}
+.advice.bad{background:#fdf1ef;border-left:5px solid var(--error);color:#7a1a14}
+@media (max-width:560px){.comp{grid-template-columns:1fr}}
 .hist{display:flex;flex-direction:column;gap:6px}
 .hist div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-s);padding:10px 14px;font-size:14px}
 .hist .when{color:var(--muted);font-variant-numeric:tabular-nums}
@@ -111,7 +125,7 @@ footer{color:var(--muted);font-size:13px;padding:0 0 40px}
 <header>
   <div class="wrap">
     <h1>畑帖<span class="en">HATAKE-CHO — SOW TO HARVEST</span></h1>
-    <p class="lede">作物12種の種まき時期・発芽・収穫の目安を引いて、植えたものを台帳に残す帖。進み具合と水やりの頃合いが見え、収穫した種類がコレクションになっていきます。時期は温暖地の目安です。</p>
+    <p class="lede">作物12種の種まき時期・発芽・収穫の目安を引いて、植えたものを台帳に残す帖。進み具合と水やりの頃合い、作物同士の相性が見え、収穫した種類がコレクションになっていきます。時期は温暖地の目安です。</p>
   </div>
   <div class="furrows" aria-hidden="true"></div>
 </header>
@@ -228,6 +242,46 @@ function rotationWarnings(veg,place,plantings,history,today){
   }
   return out;
 }
+
+const COMPANIONS={
+ tomato:{good:[["carrot","根の深さが違い、土を分け合える"],["lettuce","トマトの陰でレタスがとう立ちしにくい"]],
+         bad:[["potato","同じナス科で病気が移りやすい"],["cucumber","水と肥料の好みが違い、病気も出やすい"]]},
+ cucumber:{good:[["edamame","マメ科が土に窒素を残す"],["radish","早く収穫できて場所を空ける"]],
+           bad:[["tomato","水と肥料の好みが違い、病気も出やすい"],["potato","生育を邪魔し合うとされる"]]},
+ eggplant:{good:[["edamame","マメ科が土に窒素を残す"],["okra","どちらも暑さに強く、管理のリズムが合う"]],
+           bad:[["potato","同じナス科で病気が移りやすい"]]},
+ pepper:{good:[["onion","においで害虫が寄りにくい"],["okra","どちらも暑さに強く、管理のリズムが合う"]],
+         bad:[["potato","同じナス科で病気が移りやすい"]]},
+ edamame:{good:[["cucumber","マメ科が土に窒素を残す"],["eggplant","マメ科が土に窒素を残す"],["potato","マメ科が土に窒素を残す"]],
+          bad:[["onion","ネギ類はマメ科の根の働きを弱める"]]},
+ okra:{good:[["lettuce","オクラの陰でレタスがとう立ちしにくい"],["eggplant","どちらも暑さに強く、管理のリズムが合う"],["pepper","どちらも暑さに強く、管理のリズムが合う"]],
+       bad:[]},
+ radish:{good:[["carrot","発芽の早いはつか大根が目印になる"],["spinach","どちらも短期間で、場所を分け合える"],["cucumber","早く収穫できて場所を空ける"],["lettuce","どちらも短期間で、場所を分け合える"]],
+         bad:[]},
+ spinach:{good:[["radish","どちらも短期間で、場所を分け合える"],["lettuce","どちらも涼しい時期が好き"]],
+          bad:[]},
+ lettuce:{good:[["tomato","トマトの陰でとう立ちしにくい"],["carrot","背の高さが違い、光を分け合える"],["radish","どちらも短期間で、場所を分け合える"],["okra","オクラの陰でとう立ちしにくい"],["onion","においで害虫が寄りにくい"],["spinach","どちらも涼しい時期が好き"]],
+          bad:[]},
+ carrot:{good:[["onion","におい同士で害虫を遠ざけ合う"],["lettuce","背の高さが違い、光を分け合える"],["radish","発芽の早いはつか大根が目印になる"],["tomato","根の深さが違い、土を分け合える"]],
+         bad:[]},
+ potato:{good:[["edamame","マメ科が土に窒素を残す"]],
+         bad:[["tomato","同じナス科で病気が移りやすい"],["cucumber","生育を邪魔し合うとされる"],["eggplant","同じナス科で病気が移りやすい"],["pepper","同じナス科で病気が移りやすい"]]},
+ onion:{good:[["carrot","におい同士で害虫を遠ざけ合う"],["lettuce","においで害虫が寄りにくい"],["pepper","においで害虫が寄りにくい"]],
+        bad:[["edamame","ネギ類はマメ科の根の働きを弱める"]]}
+};
+function companionAdvice(veg,place,plantings){
+  const pl=(place||"").trim();const out={good:[],bad:[]};
+  if(!pl)return out;
+  const rel=COMPANIONS[veg.id]||{good:[],bad:[]};
+  for(const p of plantings||[]){
+    if((p.place||"").trim()!==pl||p.veg===veg.id)continue;
+    const other=VEG.find(v=>v.id===p.veg);if(!other)continue;
+    const g=rel.good.find(([id])=>id===p.veg),b=rel.bad.find(([id])=>id===p.veg);
+    if(g)out.good.push("同じ区画「"+pl+"」の"+other.name+"と相性がよい組み合わせです（"+g[1]+"）。");
+    if(b)out.bad.push("同じ区画「"+pl+"」の"+other.name+"とは離したい組み合わせです（"+b[1]+"）。");
+  }
+  return out;
+}
 function rankFor(total){let r=RANKS[0][1];for(const[t,n]of RANKS)if(total>=t)r=n;return r}
 /*PURE-END*/
 
@@ -269,6 +323,13 @@ function renderGrid(){
   }).join(""):'<p class="sub">今月まける作物はありません。別の月をのぞいてみてください。</p>';
   document.querySelectorAll("[data-veg]").forEach(b=>b.onclick=()=>{selected=b.dataset.veg;renderGrid();renderDetail()});
 }
+function compBox(v,kind,title){
+  const list=(COMPANIONS[v.id]||{good:[],bad:[]})[kind];
+  const inner=list.length?list.map(([id,why])=>{const o=vegById(id);
+    return `<button type="button" data-comp="${id}">${o.icon} ${o.name}</button><span class="why">${why}</span>`}).join("")
+    :'<p class="none">この帖の12種の中では、特になし</p>';
+  return `<div class="box ${kind}"><h4>${kind==="good"?"🌱":"⚠"} ${title}</h4>${inner}</div>`;
+}
 function renderDetail(){
   const v=vegById(selected),month=new Date().getMonth()+1;
   const months=Array.from({length:12},(_,i)=>i+1).map(m=>
@@ -288,6 +349,8 @@ function renderDetail(){
       <div class="fact"><div class="k">科</div><div class="v">${v.family}</div></div>
       <div class="fact"><div class="k">連作を避ける目安</div><div class="v">${v.rest}年あける</div></div>
     </div>
+    <div class="comp">${compBox(v,"good","相性のよい相手")}${compBox(v,"bad","離したい相手")}</div>
+    <p class="sub" style="margin:0 0 6px">相手を押すとその作物の詳細へ移ります。相性は一般的な目安で、品種や環境で変わります。区画名を入れると、いま同じ区画で育っているものとの相性も出ます。</p>
     <form class="plant" id="plantForm">
       <label class="f">植えた日<input type="date" id="plantDate" value="${todayStr()}" required></label>
       <label class="f">株数<input type="number" id="plantQty" value="1" min="1" max="99" inputmode="numeric"></label>
@@ -295,12 +358,20 @@ function renderDetail(){
       <datalist id="placeList">${[...new Set([...state.plantings,...state.history].map(x=>x.place).filter(Boolean))].map(x=>`<option value="${esc(x)}"></option>`).join("")}</datalist>
       <button class="primary" type="submit">${v.name}を台帳に植える</button>
     </form>
-    <div class="rotwarn" id="rotWarn" role="alert"></div>`;
+    <div class="rotwarn" id="rotWarn" role="alert"></div>
+    <div class="advice" id="compAdvice" role="status"></div>`;
+  document.querySelectorAll("[data-comp]").forEach(b=>b.onclick=()=>{selected=b.dataset.comp;renderGrid();renderDetail();
+    $("detail").scrollIntoView({block:"nearest"})});
   const checkRot=()=>{
     const w=rotationWarnings(v,$("plantPlace").value,state.plantings,state.history,todayStr());
     const el=$("rotWarn");
     el.className="rotwarn"+(w.length?" show":"");
     el.textContent=w.length?("連作の注意: "+w.join(" ")+" 別の区画にするか、科の違う作物がおすすめです。それでも植えることはできます。"):"";
+    const adv=companionAdvice(v,$("plantPlace").value,state.plantings);
+    const ae=$("compAdvice");
+    if(adv.bad.length){ae.className="advice show bad";ae.textContent="相性の注意: "+adv.bad.join(" ")}
+    else if(adv.good.length){ae.className="advice show good";ae.textContent="相性のよい植え方: "+adv.good.join(" ")}
+    else{ae.className="advice";ae.textContent=""}
     return w;
   };
   $("plantPlace").addEventListener("input",checkRot);
